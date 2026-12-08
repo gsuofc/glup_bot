@@ -236,7 +236,7 @@ class RandomSorting(discord.ui.View):
 
 
 @bot.tree.command(name="sort_random", description="Get a random image from over 4000+ images")
-@commands.is_owner()
+@is_bot_owner()
 async def random_image(interaction: discord.Interaction):
     level = 2
 
