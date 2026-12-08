@@ -158,3 +158,6 @@ def sort_img(url,level):
             return True
 
     return False
+
+def get_category_sizes():
+    return (len(all_messages["unsorted_messages"]),len(all_messages["global_messages"]),len(all_messages["restricted_messages"]),len(all_messages["removed_messages"]))

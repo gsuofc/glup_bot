@@ -19,7 +19,7 @@ from nltk.tokenize import word_tokenize
 
 import fishing
 import leveling
-from randomImage import init_rnd_image, get_rnd_image, sort_img
+from randomImage import init_rnd_image, get_rnd_image, sort_img, get_category_sizes
 
 load_dotenv()
 token = os.getenv('DISCORD_TOKEN')
@@ -240,18 +240,21 @@ class RandomSorting(discord.ui.View):
 async def random_image(interaction: discord.Interaction):
     level = 2
 
+    (unsorted_ct,global_ct,restricted_ct,removed_ct) = get_category_sizes()
+    categorymsg = f"unsorted: {unsorted_ct}, global: {global_ct}, restricted: {restricted_ct}, removed: {removed_ct}"
+
     (url, author, link) = get_rnd_image(level)
 
     if url==None:
         await interaction.response.send_message("No images were found!")
 
     if url.lower().endswith((".mp4", ".webm", ".mov")):
-        message = f"Video from {author}\n Link: {link}\n{url}"
+        message = f"{categorymsg}\nVideo from {author}\n Link: {link}\n{url}"
         await interaction.response.send_message(message, view=RandomSorting(interaction.user,url))
     else:
         embed = discord.Embed(
             title="Image from Random",
-            description=f"Sent by {author}\n Link: {link}",
+            description=f"{categorymsg}\nSent by {author}\n Link: {link}",
             color=0x00ff00
         )
         embed.set_image(url=url)
