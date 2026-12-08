@@ -19,6 +19,7 @@ from nltk.tokenize import word_tokenize
 
 import fishing
 import leveling
+from randomImage import init_rnd_image, get_rnd_image, sort_img
 
 load_dotenv()
 token = os.getenv('DISCORD_TOKEN')
@@ -32,14 +33,7 @@ bot = commands.Bot(command_prefix='!', intents=intents)
 
 allowed_guild_for_special_commands = [1020050395294351421, 1095104290273628200,1117996912843423774]
 
-all_messages = None
-try:
-    with open('images/media_links.json', 'r') as file:
-        all_messages = json.load(file)
-except FileNotFoundError:
-    print("Error: media_links.json not found.")
-except json.JSONDecodeError:
-    print("Error: media_links.json is not a valid JSON file.")
+init_rnd_image()  # Initialize the random image list
 
 def log_to_server(message, channel_name='glup-logs'):
     guild = discord.utils.get(bot.guilds, name='globalpositioningsystem\'s server')
@@ -180,36 +174,88 @@ async def neofetch(interaction: discord.Interaction):
     embed = discord.Embed(title="System Information", description=f"```\n{output}\n```", color=0x00ff00)
     await interaction.response.send_message(embed=embed)
 
-@bot.tree.command(name="random_image", description="Get a random image from over 4000+ images")
+@bot.tree.command(name="random_image", description="Get a random image from almost 5000 images")
 async def random_image(interaction: discord.Interaction):
+    level = 1
     if interaction.guild_id not in allowed_guild_for_special_commands:
-        await interaction.response.send_message("This command is not allowed in this server.", ephemeral=True)
-        return
+        level = 0
 
-    global all_messages
-    if not all_messages:
-        await interaction.response.send_message("No messages available.", ephemeral=True)
-        return
+    (url, author, link) = get_rnd_image(level)
 
-    #reroll if a video is selected, since videos are not supported in embeds
-    while True:
-        message = random.choice(all_messages)
-        url = message["url"]
+    if url==None:
+            await interaction.response.send_message("No images were found!")
 
-        # Accept only images
-        if not url.lower().endswith((".mp4", ".webm", ".mov")):
-            break
-    
-    embed = discord.Embed(
-        title="Image from Random",
-        description=f"Image by {message['author']}\n Link: {message['post']}",
-        color=0x00ff00
-    )
-    url = message["url"]
+    if url.lower().endswith((".mp4", ".webm", ".mov")):
+        message = f"Video from {author}\n Link: {link}\n{url}"
+        await interaction.response.send_message(message)
+    else:
+        embed = discord.Embed(
+            title="Image from Random",
+            description=f"Sent by {author}\n Link: {link}",
+            color=0x00ff00
+        )
+        embed.set_image(url=url)
+        await interaction.response.send_message(embed=embed)
 
-    embed.set_image(url=url)
-    await interaction.response.send_message(embed=embed)
+class RandomSorting(discord.ui.View):
+    def __init__(self, author: discord.User | discord.Member, message_to_sort):
+        super().__init__(timeout=60) 
+        self.author = author
+        self.message = message_to_sort
 
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if interaction.user.id != self.author.id:
+            await interaction.response.send_message(
+                "Only the person who ran this command can use these buttons.",
+                ephemeral=True
+            )
+            return False
+        return True
+
+    @discord.ui.button(label="Global", style=discord.ButtonStyle.primary)
+    async def primary_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if sort_img(self.message,0):
+            await interaction.response.send_message("Sorted to global!", ephemeral=True)
+        else:
+            await interaction.response.send_message("Unable to sort image!", ephemeral=True)
+
+    @discord.ui.button(label="Restricted", style=discord.ButtonStyle.primary)
+    async def restricted_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if sort_img(self.message,1):
+            await interaction.response.send_message("Sorted to restricted!", ephemeral=True)
+        else:
+                    await interaction.response.send_message("Unable to sort image!", ephemeral=True)
+
+    @discord.ui.button(label="Remove", style=discord.ButtonStyle.primary)
+    async def remove_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if sort_img(self.message,2):
+            await interaction.response.send_message("Sorted to removed!", ephemeral=True)
+        else:
+            await interaction.response.send_message("Unable to sort image!", ephemeral=True)
+
+
+
+@bot.tree.command(name="sort_random", description="Get a random image from over 4000+ images")
+@commands.is_owner()
+async def random_image(interaction: discord.Interaction):
+    level = 2
+
+    (url, author, link) = get_rnd_image(level)
+
+    if url==None:
+        await interaction.response.send_message("No images were found!")
+
+    if url.lower().endswith((".mp4", ".webm", ".mov")):
+        message = f"Video from {author}\n Link: {link}\n{url}"
+        await interaction.response.send_message(message, view=RandomSorting(interaction.user,url))
+    else:
+        embed = discord.Embed(
+            title="Image from Random",
+            description=f"Sent by {author}\n Link: {link}",
+            color=0x00ff00
+        )
+        embed.set_image(url=url)
+        await interaction.response.send_message(embed=embed, view=RandomSorting(interaction.user,url))
 
 @bot.command()
 @commands.is_owner()
