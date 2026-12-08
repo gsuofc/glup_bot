@@ -132,8 +132,9 @@ def get_rnd_image(level=0):
         #if message["media_url"].lower().endswith((".mp4", ".webm", ".mov")):
             #break
         # Avoid repeat images
-        if not message["media_url"] in recently_seen:
-            break
+        #if not message["media_url"] in recently_seen:
+        #    break
+        break
 
     # Add rolled image to queue
     recently_seen.append(message["media_url"])
