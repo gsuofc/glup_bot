@@ -174,7 +174,7 @@ async def neofetch(interaction: discord.Interaction):
     embed = discord.Embed(title="System Information", description=f"```\n{output}\n```", color=0x00ff00)
     await interaction.response.send_message(embed=embed)
 
-@bot.tree.command(name="random_image", description="Get a random image from almost 5000 images")
+@bot.tree.command(name="random_image", description="Get a random image from over 4000+ images")
 async def random_image(interaction: discord.Interaction):
     level = 1
     if interaction.guild_id not in allowed_guild_for_special_commands:
@@ -186,7 +186,9 @@ async def random_image(interaction: discord.Interaction):
             await interaction.response.send_message("No images were found!")
 
     if url.lower().endswith((".mp4", ".webm", ".mov")):
-        message = f"Video from {author}\n Link: {link}\n{url}"
+        message = f"Video sent by {author}\n Link: {link}\n{url}"
+        if level==0:
+            message = f"Video sent by {author}\n{url}"
         await interaction.response.send_message(message)
     else:
         embed = discord.Embed(
@@ -194,6 +196,12 @@ async def random_image(interaction: discord.Interaction):
             description=f"Sent by {author}\n Link: {link}",
             color=0x00ff00
         )
+        if level==0:
+            embed = discord.Embed(
+                title="Image from Random",
+                description=f"Sent by {author}\n",
+                color=0x00ff00
+            )
         embed.set_image(url=url)
         await interaction.response.send_message(embed=embed)
 
@@ -235,7 +243,7 @@ class RandomSorting(discord.ui.View):
 
 
 
-@bot.tree.command(name="sort_random", description="Get a random image from over 4000+ images")
+@bot.tree.command(name="sort_random", description="(ADMIN ONLY) sort images from /random")
 @is_bot_owner()
 async def random_image(interaction: discord.Interaction):
     level = 2
