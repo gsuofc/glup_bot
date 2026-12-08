@@ -15,7 +15,8 @@ all_messages = {
 }
 
 already_seen = set()
-recently_seen = deque()
+recently_seen_global = deque()
+recently_seen_restricted = deque()
 
 def addMessage(media_url, message_data, message_url_prefix):
     url_without_qmark = media_url.split("?")[0]
@@ -132,14 +133,24 @@ def get_rnd_image(level=0):
         #if message["media_url"].lower().endswith((".mp4", ".webm", ".mov")):
             #break
         # Avoid repeat images
-        #if not message["media_url"] in recently_seen:
-        #    break
-        break
+        if level==0:
+            if not message["media_url"] in recently_seen_global:
+                break
+        elif level==1:
+            if not message["media_url"] in recently_seen_restricted:
+                break
+        else:
+            break
 
     # Add rolled image to queue
-    recently_seen.append(message["media_url"])
-    if len(message_pool)*REPEAT_PERCENT<len(recently_seen):
-        recently_seen.popleft()
+    if level==0:
+        recently_seen_global.append(message["media_url"])
+        if len(message_pool)*REPEAT_PERCENT<len(recently_seen_global):
+            recently_seen_global.popleft()
+    elif level==1:
+        recently_seen_restricted.append(message["media_url"])
+        if len(message_pool)*REPEAT_PERCENT<len(recently_seen_restricted):
+            recently_seen_restricted.popleft()
     
     return (message["media_url"],message["author_name"],message["post_url"])
 
